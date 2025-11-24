@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h2>{{ restaurant.name }}</h2>
+      <p class="text-muted">{{ restaurant.cuisine }} • {{ restaurant.city }}</p>
+      <p>{{ restaurant.description }}</p>
+      <p>
+        <strong>{{ "%.1f"|format(restaurant.avg_rating or 0) }}</strong>/5
+        <span class="text-muted">({{ restaurant.review_count }} reviews)</span>
+      </p>
+      <p>
+        <strong>Address:</strong> {{ restaurant.address }}, {{ restaurant.city }} {{ restaurant.postcode }}
+      </p>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h4>Reviews</h4>
+      {% if reviews %}
+        {% for review in reviews %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between">
+              <strong>{{ review.author.username }}</strong>
+              <span>{{ review.created_at.strftime("%d %b %Y") }}</span>
+            </div>
+            <p class="mb-1"><strong>{{ review.rating }}/5</strong></p>
+            <p class="mb-0">{{ review.body }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">No reviews yet. Be the first to review this place!</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h4>Leave a review</h4>
+      {% if current_user.is_authenticated %}
+        <form method="POST">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.rating.label(class="form-label") }}
+            {{ form.rating(class="form-control", min="1", max="5") }}
+            {% for error in form.rating.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.body.label(class="form-label") }}
+            {{ form.body(class="form-control", rows=4) }}
+            {% for error in form.body.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      {% else %}
+        <p>Please <a href="{{ url_for('auth.login') }}">log in</a> to write a review.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
